@@ -1,0 +1,49 @@
+{
+  "name": "friendo-financas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Friendo Finanças — Aplicativo desktop local e offline de finanças pessoais e empresariais (PF e PJ)",
+  "author": "Friendo Finanças",
+  "license": "MIT",
+  "homepage": "https://github.com/creachec/friendo-financas",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/creachec/friendo-financas.git"
+  },
+  "main": "dist-electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build:renderer": "vite build",
+    "build:electron": "node scripts/build-electron.mjs",
+    "build": "npm run build:renderer && npm run build:electron",
+    "test": "vitest run --no-file-parallelism --testTimeout=60000",
+    "typecheck": "tsc --noEmit",
+    "audit:privacy": "node scripts/privacy-audit.mjs",
+    "verify": "npm run typecheck && npm run test && npm run build && npm run audit:privacy",
+    "dist:dir": "npm run build && electron-builder --win --x64 --dir --publish never",
+    "dist:win": "npm run build && npm run audit:privacy && electron-builder --win --x64 --publish never",
+    "release:win": "npm run verify && electron-builder --win --x64 --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "electron": "^35.2.0",
+    "electron-builder": "^26.0.12",
+    "esbuild": "^0.25.3",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.2",
+    "vitest": "^3.1.2"
+  },
+  "allowScripts": {
+    "electron@35.7.5": true,
+    "esbuild@0.25.12": true
+  }
+}

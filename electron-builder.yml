@@ -1,0 +1,44 @@
+appId: br.com.friendo.financas.desktop
+productName: Friendo Finanças
+copyright: Copyright © 2026 Friendo Finanças
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist-renderer/**/*
+  - dist-electron/**/*
+  - build/icon.ico
+  - build/icon.png
+  - package.json
+asarUnpack:
+  - build/icon.ico
+  - build/icon.png
+extraResources:
+  - from: dist-electron/cli.cjs
+    to: cli/cli.cjs
+  - from: build/cli/friendo-cli.cmd
+    to: cli/friendo-cli.cmd
+extraMetadata:
+  main: dist-electron/main.cjs
+publish:
+  - provider: github
+    owner: creachec
+    repo: friendo-financas
+    releaseType: release
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: build/icon.ico
+nsis:
+  artifactName: "Friendo-Financas-${version}-Setup.${ext}"
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  perMachine: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Friendo Finanças
+  installerLanguages:
+    - pt_BR
+  language: "1046"
