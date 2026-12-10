@@ -21,13 +21,14 @@ jobs:
         shell: pwsh
         run: |
           $tag = "${{ github.ref_name }}"
-          $assets = gh release view $tag --json assets --jq '.assets[].name' 2>$null
+          $assets = gh release view $tag --repo "${{ github.repository }}" --json assets --jq '.assets[].name' 2>$null
           if ($LASTEXITCODE -eq 0 -and ($assets -match 'latest\.yml')) {
             Write-Output "Release $tag already has latest.yml; skipping duplicate publish."
             Add-Content -Path $env:GITHUB_OUTPUT -Value "skip=true"
           } else {
             Add-Content -Path $env:GITHUB_OUTPUT -Value "skip=false"
           }
+          exit 0
 
       - name: Checkout
         if: steps.check_release.outputs.skip != 'true'
