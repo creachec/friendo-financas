@@ -49,6 +49,19 @@ jobs:
         if: steps.check_release.outputs.skip != 'true'
         run: npm run verify
 
+      - name: Ensure single GitHub Release exists for tag
+        if: startsWith(github.ref, 'refs/tags/') && steps.check_release.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          gh release view $tag --repo "${{ github.repository }}" 2>$null | Out-Null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag --repo "${{ github.repository }}" --title "Friendo Finanças $tag" --generate-notes
+          }
+          exit 0
+
       - name: Build and publish Windows installer to GitHub Releases
         if: steps.check_release.outputs.skip != 'true'
         env:
