@@ -18,6 +18,7 @@ import {
   syncCodexFiles,
 } from '../electron/integrations/codex-prompt';
 import { runCli } from '../electron/cli';
+import { formatTransactionSaveMessage } from '../src/shared/format';
 import type { UpdateState } from '../src/shared/types';
 
 describe('Local API, CLI, Prompt Antigravity e Auto-Updater', () => {
@@ -498,5 +499,98 @@ describe('Local API, CLI, Prompt Antigravity e Auto-Updater', () => {
       expect(parsed.argv).toEqual(['help', '--check']);
       expect(parsed.noWarnings).toBe('1');
     }
+  });
+
+  it('formata corretamente a mensagem de sucesso para Pró-labore, Transferência e parcelamento no cartão', () => {
+    const pf = db.createAccount({
+      name: 'Banco PF',
+      institutionSlug: 'nubank',
+      kind: 'conta_corrente',
+      owner: 'pessoal',
+      openingBalanceCents: 100000,
+    });
+    const pj = db.createAccount({
+      name: 'Banco PJ',
+      institutionSlug: 'inter',
+      kind: 'conta_corrente',
+      owner: 'pj',
+      openingBalanceCents: 500000,
+    });
+    const card = db.createAccount({
+      name: 'Cartão PF',
+      institutionSlug: 'nubank',
+      kind: 'cartao_credito',
+      owner: 'pessoal',
+      creditLimitCents: 300000,
+      closingDay: 15,
+      dueDay: 22,
+      paymentAccountId: pf.id,
+    });
+
+    const prolabore = db.createTransaction({
+      account: pj.slug,
+      destinationAccount: pf.slug,
+      amountCents: -150000,
+      date: '2026-12-10',
+      type: 'retirada_prolabore',
+      description: 'Retirada mensal',
+      externalRef: 'test:msg:prolabore',
+    });
+    expect(prolabore.createdCount).toBe(2);
+    expect(formatTransactionSaveMessage('retirada_prolabore', prolabore)).toBe(
+      'Retirada / Pró-labore registrada nas contas PJ e Pessoal.',
+    );
+
+    const transfer = db.createTransaction({
+      account: pj.slug,
+      destinationAccount: pf.slug,
+      amountCents: -25000,
+      date: '2026-12-10',
+      type: 'transferencia_interna',
+      description: 'Transferência entre contas',
+      externalRef: 'test:msg:transfer',
+    });
+    expect(transfer.createdCount).toBe(2);
+    expect(formatTransactionSaveMessage('transferencia_interna', transfer)).toBe(
+      'Transferência interna pareada registrada nas duas contas.',
+    );
+
+    const installments = db.createTransaction({
+      account: card.slug,
+      amountCents: -60000,
+      date: '2026-12-10',
+      type: 'despesa',
+      description: 'Notebook',
+      installmentsCount: 6,
+      installmentAmountMode: 'total',
+      externalRef: 'test:msg:card6x',
+    });
+    expect(installments.createdCount).toBe(6);
+    expect(formatTransactionSaveMessage('despesa', installments)).toBe(
+      '6 parcelas registradas no cartão com sucesso.',
+    );
+
+    const single = db.createTransaction({
+      account: pf.slug,
+      amountCents: -5000,
+      date: '2026-12-10',
+      type: 'despesa',
+      description: 'Padaria',
+      externalRef: 'test:msg:single',
+    });
+    expect(formatTransactionSaveMessage('despesa', single)).toBe(
+      'Lançamento registrado com sucesso.',
+    );
+
+    const dup = db.createTransaction({
+      account: pf.slug,
+      amountCents: -5000,
+      date: '2026-12-10',
+      type: 'despesa',
+      description: 'Padaria',
+      externalRef: 'test:msg:single',
+    });
+    expect(dup.status).toBe('duplicado');
+    expect(formatTransactionSaveMessage('despesa', dup)).toBe(dup.message);
   });
 });

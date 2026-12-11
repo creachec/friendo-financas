@@ -18,6 +18,7 @@ import {
   bestPurchaseDayFor,
   computeInvoiceMonth,
   formatInputBRL,
+  formatTransactionSaveMessage,
   fullDate,
   money,
   monthLabel,
@@ -291,13 +292,7 @@ export function ManualTxModal({
         installmentAmountMode: isCreditCard ? installmentAmountMode : 'total',
       });
       await reload();
-      if (res.status === 'duplicado' || res.status === 'ja_no_extrato') {
-        notify(res.message);
-      } else if (res.createdCount > 1) {
-        notify(`${res.createdCount} parcelas registradas no cartão com sucesso.`);
-      } else {
-        notify('Movimentação registrada com sucesso.');
-      }
+      notify(formatTransactionSaveMessage(type, res));
       onClose();
     } catch (err) {
       fail(err instanceof Error ? err.message : 'Erro ao salvar movimentação.');

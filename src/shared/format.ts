@@ -244,3 +244,31 @@ export function slugify(text: string): string {
 export function onlyDigits(s: string | null | undefined): string {
   return (s ?? '').replace(/\D/g, '');
 }
+
+export function formatTransactionSaveMessage(
+  type: string,
+  res: {
+    status: string;
+    message?: string | null;
+    createdCount: number;
+    installmentsCreated?: unknown[] | null;
+  },
+): string {
+  if (res.status === 'duplicado' || res.status === 'ja_no_extrato') {
+    return res.message || 'Movimentação já existente.';
+  }
+  if (type === 'retirada_prolabore') {
+    return res.message || 'Retirada / Pró-labore registrada nas contas PJ e Pessoal.';
+  }
+  if (type === 'transferencia_interna') {
+    return res.message || 'Transferência interna registrada nas duas contas.';
+  }
+  if (
+    res.createdCount > 1 &&
+    Array.isArray(res.installmentsCreated) &&
+    res.installmentsCreated.length > 1
+  ) {
+    return `${res.createdCount} parcelas registradas no cartão com sucesso.`;
+  }
+  return res.message || 'Movimentação registrada com sucesso.';
+}
