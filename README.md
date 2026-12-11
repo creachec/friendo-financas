@@ -45,10 +45,9 @@ Em vez de preencher planilhas ou lançar gasto por gasto manualmente, o **Friend
 
 ```mermaid
 flowchart LR
-  A["Print, comprovante,<br/>extrato ou frase"] --> B["IA local<br/>(Antigravity / agente)"]
-  B --> C["friendo-cli<br/>(backup + validação)"]
-  C --> D["Banco SQLite<br/>100% no seu PC"]
-  D --> E["App atualizado<br/>PF · PJ · Cartões · Plano"]
+  A["Print, extrato<br/>ou mensagem"] --> B["IA local<br/>(Antigravity)"]
+  B --> C["friendo-cli<br/>(backup + SQLite)"]
+  C --> D["App atualizado<br/>PF · PJ · Cartões"]
 ```
 
 ### Como funciona na prática
